@@ -33,7 +33,7 @@ function shouldColor(options) {
   if (options.color === false) return false;
   if (process.env.NO_COLOR) return false;
   if (process.env.TERM === "dumb") return false;
-  if (process.env.FORCE_COLOR && process.env.FORCE_COLOR !== "0") return true;
+  if (process.env.FORCE_COLOR === "0") return false;
   return true;
 }
 

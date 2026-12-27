@@ -23,11 +23,37 @@ test("banner can render blue Supermemory-style terminal texture", () => {
 test("banner colors by default unless disabled", () => {
   const oldTerm = process.env.TERM;
   const oldNoColor = process.env.NO_COLOR;
+  const oldForceColor = process.env.FORCE_COLOR;
   process.env.TERM = "xterm-256color";
   delete process.env.NO_COLOR;
+  delete process.env.FORCE_COLOR;
   try {
     assert.match(cliBanner("install"), /\x1b\[38;5;/);
   } finally {
+    if (oldTerm === undefined) delete process.env.TERM;
+    else process.env.TERM = oldTerm;
+    if (oldNoColor === undefined) delete process.env.NO_COLOR;
+    else process.env.NO_COLOR = oldNoColor;
+    if (oldForceColor === undefined) delete process.env.FORCE_COLOR;
+    else process.env.FORCE_COLOR = oldForceColor;
+  }
+});
+
+test("banner honors FORCE_COLOR=0 for install and running output", () => {
+  const oldForceColor = process.env.FORCE_COLOR;
+  const oldTerm = process.env.TERM;
+  const oldNoColor = process.env.NO_COLOR;
+  process.env.FORCE_COLOR = "0";
+  process.env.TERM = "xterm-256color";
+  delete process.env.NO_COLOR;
+  try {
+    for (const subtitle of ["install", "running"]) {
+      assert.equal(cliBanner(subtitle), bannerLines(subtitle).join("\n"));
+    }
+    assert.match(cliBanner("install", { color: true }), /\x1b\[/);
+  } finally {
+    if (oldForceColor === undefined) delete process.env.FORCE_COLOR;
+    else process.env.FORCE_COLOR = oldForceColor;
     if (oldTerm === undefined) delete process.env.TERM;
     else process.env.TERM = oldTerm;
     if (oldNoColor === undefined) delete process.env.NO_COLOR;
